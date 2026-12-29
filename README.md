@@ -1,39 +1,50 @@
-# NAKATA POS — Cloud Spreadsheet Edition
+# NAKATA POS v2
 
-POS web sederhana dengan tema kuning terang, mode gelap, katalog produk, keranjang, pembayaran, stok otomatis, riwayat transaksi, ekspor CSV, backup JSON, dan sinkronisasi Google Sheets.
+POS berbasis HTML/CSS/JavaScript dengan Google Sheets + Google Apps Script sebagai database.
 
-## Isi folder
-- `index.html` — struktur aplikasi
-- `styles.css` — tema dan layout responsif
-- `app.js` — logika POS dan sinkronisasi
-- `config.js` — konfigurasi yang bisa diedit
-- `Code.gs` — backend Google Apps Script untuk Google Sheets
+## Fitur
+- Dashboard, katalog produk, transaksi, riwayat dan export CSV.
+- Validasi input; transaksi di atas Rp100.000 meminta konfirmasi.
+- Harga modal per produk dan perhitungan laba kotor dari snapshot modal pada saat transaksi.
+- Shift kasir: buka/tutup shift, uang tetap kas Rp100.000, hitung kas fisik, dan selisih plus/minus.
+- Stok masuk, keluar, dan penyesuaian dengan riwayat.
+- Scan barcode via kamera browser yang mendukung BarcodeDetector; scanner USB juga didukung melalui input kode/barcode lalu Enter.
+- Cetak struk melalui dialog cetak browser untuk printer thermal 58 mm.
+- Jam, tanggal, announcement berjalan, dark mode.
+- Sinkronisasi antarperangkat dengan polling berkala (sekitar 12 detik), bukan push realtime instan.
 
-## Menjalankan lokal
-Jalankan folder ini melalui static web server (misalnya VS Code Live Server), atau unggah file frontend ke hosting static seperti GitHub Pages / Netlify. Jangan membuka `index.html` lewat `file://` jika browser memblokir request.
+## Deploy frontend
+Upload `index.html`, `styles.css`, `app.js`, dan `config.js` ke repository GitHub Pages. Pastikan semua file berada pada folder yang sama.
 
-## Menghubungkan Google Sheets milik sendiri
-1. Login ke akun Google yang akan menjadi pemilik database.
-2. Buka https://script.google.com/ lalu buat project baru.
-3. Salin seluruh isi `Code.gs` ke editor Apps Script, lalu Save.
-4. Pilih **Deploy → New deployment → Web app**.
-5. Pilih **Execute as: Me**. Atur akses sesuai kebutuhan dan kebijakan keamanan akun Google Anda. Untuk pemakaian pribadi, batasi akses jika opsi tersebut tersedia; jika memilih akses publik, siapa pun yang memperoleh URL dapat mencoba mengirim request.
-6. Deploy, izinkan otorisasi Google Sheets saat diminta, lalu salin URL Web App berakhiran `/exec`.
-7. Buka POS → Pengaturan → Database Cloud, tempel URL tersebut → **Simpan & Hubungkan**.
-8. Spreadsheet `Nakata POS Database` akan dibuat otomatis di Google Drive akun yang melakukan deployment ketika API pertama kali dipanggil.
+## Deploy backend Google Apps Script
+1. Buka project Apps Script yang digunakan sebelumnya.
+2. Ganti seluruh isi `Code.gs` dengan file `Code.gs` dari paket ini.
+3. Simpan.
+4. Deploy > Manage deployments > Edit deployment.
+5. Pilih New version, Execute as: Me, Who has access: Anyone.
+6. Deploy. Pertahankan URL Web App `/exec` yang sama jika deployment diedit.
+7. Buka website POS > Pengaturan > Database Cloud, masukkan URL `/exec` > Simpan & Hubungkan.
+8. Tes koneksi. Spreadsheet `Nakata POS Database` dibuat di Drive akun yang menjalankan Apps Script.
 
-## Konfigurasi
-Edit `config.js`:
-- `appName`: nama aplikasi
-- `storeName`: nama toko awal
-- `currency`: kode mata uang (default IDR)
-- `defaultTheme`: `light` atau `dark`
-- `lowStockThreshold`: batas notifikasi stok menipis
-- `apiUrl`: URL Apps Script (opsional; juga bisa diisi dari halaman Pengaturan)
-- `accent`: warna aksen
+Backend akan menambahkan kolom dan tab baru pada spreadsheet yang sudah ada: Shifts, StockMoves, Announcements. Data lama dipertahankan; produk lama yang belum memiliki `costPrice` akan dianggap modal Rp0 sampai diisi melalui edit produk.
+
+## Cara pakai shift
+- Buka Shift Kasir, isi nama kasir, pastikan kas awal Rp100.000, lalu Buka Shift.
+- Setiap transaksi tunai masuk ke perhitungan shift aktif. QRIS/debit/transfer tidak menambah kas fisik.
+- Saat tutup shift, hitung seluruh uang fisik di laci termasuk uang tetap Rp100.000. Masukkan angka tersebut.
+- Sistem menghitung selisih = kas fisik - (kas tetap + penjualan tunai shift).
+
+## Scan barcode
+- Kamera hanya berjalan pada HTTPS (GitHub Pages sudah HTTPS), localhost, dan browser yang mendukung BarcodeDetector. Izinkan akses kamera saat diminta.
+- Daftarkan barcode di form produk terlebih dahulu.
+- Scanner USB umumnya bekerja sebagai keyboard: fokus ke kolom pencarian, scan barcode, lalu tekan Enter (kebanyakan scanner mengirim Enter otomatis).
+
+## Cetak thermal
+Setelah transaksi sukses, browser membuka dialog cetak. Pilih printer thermal dan ukuran kertas 58 mm. Dukungan cetak langsung tanpa dialog bergantung pada driver/printer dan tidak disediakan browser web biasa.
 
 ## Catatan penting
-- Frontend tetap bisa dipakai dalam mode lokal tanpa koneksi cloud. Data lokal disimpan di browser perangkat tersebut.
-- Cloud sync mengirim data produk dan transaksi ke spreadsheet. Saat cloud gagal, transaksi tetap dicatat lokal; sinkronisasi otomatis tidak dijalankan sebagai antrean, jadi periksa status koneksi dan backup data.
-- Web App dengan akses publik tidak memiliki autentikasi pengguna/role dan bukan sistem multi-kasir aman untuk penggunaan terbuka. Gunakan akses terbatas, jangan sebarkan URL, dan tambahkan autentikasi/otorisasi sebelum dipakai banyak pengguna atau untuk data bisnis sensitif.
-- Ini starter POS, belum mencakup printer thermal, barcode scanner khusus, retur, pajak, shift kasir, audit log, atau kontrol akses.
+- Sinkronisasi saat ini polling sekitar 12 detik. Bukan websocket/push realtime.
+- Google Sheets cocok untuk toko kecil dan penggunaan ringan; bukan database transaksi high-volume. Beberapa kasir yang menulis bersamaan tetap berisiko konflik karena Sheets bukan database transaksional penuh.
+- Web App dengan akses Anyone adalah endpoint publik. Jangan menyimpan data rahasia. Untuk pemakaian multi-kasir produksi, tambahkan autentikasi/otorisasi dan backend database yang lebih kuat.
+- Harga modal harus diisi agar laporan laba kotor akurat. Laba kotor = total penjualan - modal barang yang terjual; belum mengurangi biaya operasional, pajak, dan biaya pembayaran.
+- Selalu lakukan backup berkala melalui menu Pengaturan.
