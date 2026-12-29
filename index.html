@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5c400"><title>Nakata POS</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">N</div><div><b id="brandName">NAKATA POS</b><small>POINT OF SALE</small></div></div>
+  <div class="nav-label">MENU UTAMA</div>
+  <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+  <button class="nav" data-page="kasir">▣ <span>Kasir / Transaksi</span></button>
+  <button class="nav" data-page="produk">▤ <span>Produk</span></button>
+  <button class="nav" data-page="riwayat">◷ <span>Riwayat Transaksi</span></button>
+  <div class="sidebar-bottom"><div class="cloud-status"><i id="cloudDot"></i><span id="cloudLabel">Mode lokal</span></div><button class="nav" data-page="pengaturan">⚙ <span>Pengaturan</span></button></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div><div class="eyebrow" id="dateText">HARI INI</div><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><button class="icon-btn" id="themeToggle" title="Ganti tema">☾</button><div class="user-chip"><div class="avatar">A</div><span>Administrator</span></div></div></header>
+<section class="page active" id="page-dashboard">
+  <div class="welcome"><div><span class="pill">OVERVIEW TOKO</span><h2>Selamat datang kembali 👋</h2><p>Pantau performa toko dan aktivitas penjualan hari ini.</p></div><button class="primary" onclick="showPage('kasir')">＋ Transaksi Baru</button></div>
+  <div class="stats">
+    <article class="stat"><div class="stat-head">Penjualan Hari Ini <span>↗</span></div><strong id="statSales">Rp0</strong><small id="statTransactions">0 transaksi</small></article>
+    <article class="stat"><div class="stat-head">Total Produk <span>▤</span></div><strong id="statProducts">0</strong><small>Produk terdaftar</small></article>
+    <article class="stat"><div class="stat-head">Total Transaksi <span>◷</span></div><strong id="statAllTransactions">0</strong><small>Seluruh riwayat</small></article>
+    <article class="stat accent"><div class="stat-head">Stok Menipis <span>!</span></div><strong id="statLow">0</strong><small>Perlu diperiksa</small></article>
+  </div>
+  <div class="panel"><div class="panel-head"><div><h3>Transaksi Terbaru</h3><p>Aktivitas penjualan terkini</p></div><button class="text-btn" onclick="showPage('riwayat')">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>ID TRANSAKSI</th><th>WAKTU</th><th>ITEM</th><th>METODE</th><th class="right">TOTAL</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+<section class="page" id="page-kasir">
+ <div class="pos-layout"><div class="panel catalog"><div class="panel-head"><div><h3>Pilih Produk</h3><p>Cari produk untuk ditambahkan ke keranjang</p></div></div><input id="productSearch" class="field search" placeholder="⌕  Cari nama / kode produk..."><div id="productGrid" class="product-grid"></div></div>
+ <div class="panel cart"><div class="panel-head"><div><h3>Keranjang</h3><p id="cartCount">0 item</p></div><button class="text-btn" id="clearCart">Kosongkan</button></div><div id="cartItems" class="cart-items"><div class="empty">Keranjang masih kosong</div></div><div class="checkout"><label>Diskon (Rp)<input id="discount" class="field" type="number" min="0" value="0"></label><div class="total-line"><span>Subtotal</span><b id="subtotal">Rp0</b></div><div class="total-line grand"><span>Total Bayar</span><strong id="grandTotal">Rp0</strong></div><label>Metode pembayaran<select id="paymentMethod" class="field"><option>Tunai</option><option>QRIS</option><option>Debit</option><option>Transfer</option></select></label><label>Uang diterima<input id="paid" class="field" type="number" min="0" placeholder="0"></label><div class="total-line"><span>Kembalian</span><b id="change">Rp0</b></div><button id="checkoutBtn" class="primary full">Selesaikan Transaksi</button></div></div></div>
+</section>
+<section class="page" id="page-produk">
+ <div class="panel"><div class="panel-head"><div><h3>Daftar Produk</h3><p>Kelola katalog dan persediaan toko</p></div><button class="primary" id="addProduct">＋ Tambah Produk</button></div><div class="table-wrap"><table><thead><tr><th>KODE</th><th>NAMA PRODUK</th><th>KATEGORI</th><th>STOK</th><th>HARGA</th><th></th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+<section class="page" id="page-riwayat">
+ <div class="panel"><div class="panel-head"><div><h3>Riwayat Transaksi</h3><p>Semua transaksi yang tercatat</p></div><button class="secondary" id="exportCsv">↓ Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>ID TRANSAKSI</th><th>TANGGAL</th><th>ITEM</th><th>PEMBAYARAN</th><th class="right">TOTAL</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+</section>
+<section class="page" id="page-pengaturan">
+ <div class="panel settings"><div class="panel-head"><div><h3>Pengaturan Aplikasi</h3><p>Atur identitas toko dan koneksi Google Sheets</p></div></div>
+ <div class="setting-block"><h4>Identitas Toko</h4><label>Nama toko<input id="storeInput" class="field" placeholder="Nama toko"></label><label>Mata uang<select id="currencyInput" class="field"><option value="IDR">Rupiah (IDR)</option></select></label><button class="primary" id="saveSettings">Simpan Pengaturan</button></div>
+ <div class="setting-block"><h4>Database Cloud — Google Sheets</h4><p class="muted">Masukkan URL Web App Google Apps Script setelah backend dipasang. Data transaksi dan produk akan disimpan ke spreadsheet milik akun Google yang melakukan deployment.</p><label>URL Apps Script<input id="apiInput" class="field" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="button-row"><button class="primary" id="connectCloud">Simpan & Hubungkan</button><button class="secondary" id="testCloud">Tes koneksi</button></div><p id="connectionMessage" class="connection-msg">Belum terhubung ke cloud.</p></div>
+ <div class="setting-block"><h4>Konfigurasi lanjutan</h4><p class="muted">Ubah warna, nama aplikasi, dan pengaturan tampilan melalui file <code>config.js</code>.</p><button class="secondary" id="downloadBackup">↓ Backup data lokal JSON</button></div>
+ </div>
+</section>
+<footer>NAKATA POS <span>•</span> Simple tools for better business</footer>
+</main></div>
+<div class="modal-backdrop" id="modal"><div class="modal"><div class="panel-head"><h3 id="modalTitle">Tambah Produk</h3><button class="icon-btn" id="closeModal">×</button></div><form id="productForm"><input type="hidden" id="editId"><label>Kode produk<input class="field" id="pCode" required></label><label>Nama produk<input class="field" id="pName" required></label><label>Kategori<input class="field" id="pCategory" placeholder="Umum"></label><div class="two-fields"><label>Harga jual<input class="field" id="pPrice" type="number" min="0" required></label><label>Stok<input class="field" id="pStock" type="number" min="0" required></label></div><button class="primary full" type="submit">Simpan Produk</button></form></div></div>
+<div id="toast" class="toast"></div>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>
